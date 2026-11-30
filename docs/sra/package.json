@@ -58,7 +58,8 @@
   },
   "resolutions": {
     "shell-quote": "1.12.0",
-    "websocket-driver": "0.7.5"
+    "websocket-driver": "0.7.5",
+    "proxy-addr": "2.0.8"
   },
   "main": "index.js",
   "license": "MIT"
