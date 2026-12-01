@@ -41,9 +41,22 @@ mock_provider "databricks" {
   }
 }
 
+# Every provider configuration in providers.tf must be mocked here, including each alias (aliases are case-sensitive).
+# An unmocked provider is the real provider: its host comes from a mocked (unknown) workspace URL, so it falls back to
+# the local Databricks config (DEFAULT profile, DATABRICKS_* env vars) and calls a real workspace during plan.
 mock_provider "databricks" {
-  alias = "SAT"
+  alias = "sat"
 }
+
+mock_provider "databricks" {
+  alias = "spoke_workspace"
+}
+
+mock_provider "databricks" {
+  alias = "hub_workspace"
+}
+
+mock_provider "azapi" {}
 
 run "plan_test_defaults" {
   state_key = "defaults"

@@ -2,6 +2,7 @@
 
 # Cross Account Role
 data "databricks_aws_assume_role_policy" "this" {
+  provider      = databricks.mws
   external_id   = var.databricks_account_id
   aws_partition = local.assume_role_partition
 }
