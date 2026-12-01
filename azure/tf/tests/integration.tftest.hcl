@@ -8,10 +8,13 @@ variables {
   catalog_name      = run.test_initializer.outputs.spoke_workspace_catalog
   open_test_job     = false
   auth_profile_name = "tmp-azure-sra-testing"
+  # DATABRICKS_CONFIG_PROFILE references the auth_profile run (not var.auth_profile_name) so that every run that uses
+  # this environment depends on it. With parallel = true, a run without this dependency can start before the login
+  # completes, and the profile can be deleted at teardown before `databricks bundle destroy` runs.
   environment = {
     DATABRICKS_HOST           = run.test_initializer.outputs.spoke_workspace_info["workspace_url"]
     DATABRICKS_BUNDLE_ENGINE  = "direct"
-    DATABRICKS_CONFIG_PROFILE = var.auth_profile_name
+    DATABRICKS_CONFIG_PROFILE = run.auth_profile.auth_profile_name
     BUNDLE_VAR_node_type_id   = run.classic_cluster_spoke.node_type_id
     BUNDLE_VAR_spark_version  = run.classic_cluster_spoke.spark_version
     BUNDLE_VAR_sra_tag        = var.sra_tag
