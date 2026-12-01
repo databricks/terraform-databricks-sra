@@ -29,3 +29,9 @@ variable "depends" {
   description = "An unused variable used for creating a dependency graph"
   default     = ""
 }
+
+variable "enabled" {
+  type        = bool
+  description = "Run the job. Set to false to skip a job whose bundle is not deployed (for example, Lakebase where it is not available)."
+  default     = true
+}

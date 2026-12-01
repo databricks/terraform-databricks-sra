@@ -58,14 +58,20 @@ run "classic_cluster_spoke" {
   }
 }
 
-# Deploy the bundle located at `sra_bundle_test/bundle` via `databricks bundle deploy --auto-approve` and destroy it on cleanup
+# Deploy the bundle located at `sra_bundle_test/bundle` via `databricks bundle deploy --auto-approve` and destroy it on cleanup.
+# When enable_lakebase is true, also deploy the Lakebase bundle located at `sra_bundle_test/lakebase_bundle`.
+# This is temporary until lakebase is supported in all environments
 # Covers:
-# - Creating jobs, notebooks, experiments, models, lakebase
+# - Creating jobs, notebooks, experiments, models
+# - Creating a Lakebase database instance (only when enable_lakebase is true)
 run "bundle_deploy" {
   state_key = "bundle_deploy"
   command   = apply
   module {
     source = "../../common/tests/sra_bundle_test"
+  }
+  variables {
+    enable_lakebase = run.test_initializer.enable_lakebase
   }
 }
 
@@ -163,7 +169,8 @@ run "ml_cleanup_serverless" {
 }
 
 
-# Run the Lakebase connectivity job
+# Run the Lakebase connectivity job. Skipped (no resources applied) when enable_lakebase is false.
+# Set enable_lakebase with `terraform test -var enable_lakebase=false` in environments where Lakebase is not available.
 # Covers:
 # - Connecting to Lakebase from classic
 run "lakebase_connectivity" {
@@ -173,7 +180,8 @@ run "lakebase_connectivity" {
     source = "../../common/tests/bundle_run"
   }
   variables {
+    enabled         = run.test_initializer.enable_lakebase
     bundle_job_name = "lakebase"
-    working_dir     = run.bundle_deploy.working_dir
+    working_dir     = run.bundle_deploy.lakebase_working_dir
   }
 }
