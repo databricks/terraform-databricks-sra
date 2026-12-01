@@ -4,6 +4,8 @@ locals {
 }
 
 resource "terraform_data" "run_job" {
+  count = var.enabled ? 1 : 0
+
   input = {
     working_dir         = var.working_dir
     environment         = var.environment

@@ -6,7 +6,8 @@ At a high level, the cloud test suite will:
 - Initialize context by reading the already-applied environment state (workspace host, catalog name, etc.).
 - Provision a small, short‑lived classic cluster for running example workloads.
 - Deploy Databricks Asset Bundle resources (jobs, notebooks, experiments, models) defined under `sra_bundle_test/bundle`.
-- Execute those bundle jobs (Spark basic, ML workflows, Lakehouse connectivity) and optionally open their pages in a browser.
+- Deploy the Lakebase bundle defined under `sra_bundle_test/lakebase_bundle`, unless Lakebase is disabled (see [Disabling the Lakebase tests](#disabling-the-lakebase-tests)).
+- Execute those bundle jobs (Spark basic, ML workflows, Lakebase connectivity) and optionally open their pages in a browser.
 
 These tests validate that the deployed workspace can execute typical workflows end-to-end.
 
@@ -71,6 +72,7 @@ Cloud suites in `aws/tf/tests` and `azure/tf/tests` use `.tftest.hcl` files to o
 
 - `test_initializer/`
   - Reads the local Terraform state from the cloud directory (path is resolved at test runtime) and exposes its outputs to the test. This provides values like workspace host and catalog name without duplicating data sources here.
+  - Holds test switches that you can override from the command line, such as `enable_lakebase` (default `true`). Later runs read them from `run.test_initializer.<name>`.
 
 - `auth_profile/`
   - Creates an ephemeral Databricks CLI auth profile for the bundle commands by running `databricks auth login -p <auth_profile_name> --host <host>`, and deletes it (`databricks auth logout --delete`) on cleanup.
@@ -83,7 +85,8 @@ Cloud suites in `aws/tf/tests` and `azure/tf/tests` use `.tftest.hcl` files to o
 
 - `sra_bundle_test/`
   - Deploys the bundle located at `sra_bundle_test/bundle` via `databricks bundle deploy --auto-approve` and destroys it on cleanup.
-  - Exposes `working_dir` so downstream steps can run bundle jobs from the same folder.
+  - Deploys the Lakebase bundle located at `sra_bundle_test/lakebase_bundle` the same way, only when `enable_lakebase` is `true`.
+  - Exposes `working_dir` and `lakebase_working_dir` so downstream steps can run bundle jobs from the same folders.
 
 - `bundle_run/`
   - Runs a specific bundle job via `databricks bundle run <job_name>`.
@@ -92,6 +95,7 @@ Cloud suites in `aws/tf/tests` and `azure/tf/tests` use `.tftest.hcl` files to o
     - `working_dir` (string): directory containing `databricks.yml`.
     - `environment` (map): passed to the CLI process; must include `DATABRICKS_HOST` and any `BUNDLE_VAR_*` used by the bundle.
     - `open_test_job` (bool): if true, opens the job in a browser before running.
+    - `enabled` (bool, default `true`): if false, the job is not run. Use this for jobs whose bundle is not deployed.
 
 ## Running the tests
 
@@ -123,11 +127,25 @@ Notes:
 - `terraform test` handles module init automatically for each run block. You do not need to run `terraform init` inside `common/tests/*`.
 - The `.tftest.hcl` files may set `open_test_job = false` by default; set it to `true` to open jobs in your web browser while they run.
 
+### Disabling the Lakebase tests
+
+Lakebase is not available in all environments. To skip the Lakebase bundle and its connectivity job, run:
+
+```bash
+terraform test -var enable_lakebase=false
+# or
+TF_VAR_enable_lakebase=false terraform test
+```
+
+The `lakebase_connectivity` run still shows as passed, but it applies no resources.
+
+Do not set `enable_lakebase` in a `variables` block of a `.tftest.hcl` file. Values in a test file take precedence over `-var`, so you could then no longer override it from the command line. The default lives in the `test_initializer` module instead.
+
 ## What gets validated
 
 - Bundle deploys successfully and jobs can run using values injected via `BUNDLE_VAR_*`.
 - A small classic cluster can be created and used by the jobs.
-- Basic Spark functionality runs, ML workflow executes (including UC model registry and reading/writing to UC tables), and Lakebase connectivity is reachable.
+- Basic Spark functionality runs, ML workflow executes (including UC model registry and reading/writing to UC tables), and Lakebase connectivity is reachable (when `enable_lakebase` is `true`).
 
 ## Troubleshooting
 

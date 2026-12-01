@@ -1,0 +1,39 @@
+# This is a Databricks asset bundle definition for the SRA Lakebase tests.
+# It is separate from the main test bundle (../bundle) because Lakebase is not available in all environments.
+# The sra_bundle_test module deploys it only when enable_lakebase is true.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: sra_test_suite_lakebase
+  uuid: 4ef02cd3-ade0-4a99-86b7-bb15e8b4b758
+
+include:
+  - lakebase.yml
+  - lakebase.job.yml
+
+variables:
+  node_type_id:
+    description: Node type to use with the job
+
+  spark_version:
+    description: Version of spark to use with the job
+
+  sra_tag:
+    description: Tag value for the SRA tag
+    default: "Local SRA Test"
+
+  cluster_id:
+    description: Cluster to use for this bundle
+
+targets:
+  dev:
+    # The default target uses 'mode: development' to create a development copy.
+    # - Deployed resources get prefixed with '[dev my_user_name]'
+    # - Any job schedules and triggers are paused by default.
+    # See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.
+    mode: development
+    default: true
+    cluster_id: ${var.cluster_id}
+
+presets:
+  tags:
+    SRA: ${var.sra_tag}
