@@ -18,7 +18,7 @@ sequenceDiagram
     participant T as terraform test (aws/tf or azure/tf)
     participant H as tests/integration.tftest.hcl
     participant I as test_initializer
-    participant S as ./terraform.tfstate
+    participant S as cloud root state (configured backend)
     participant C as classic_cluster
     participant B as sra_bundle_test
     participant R as bundle_run *
@@ -26,7 +26,7 @@ sequenceDiagram
 
     T->>H: Start test suite
     H->>I: run apply
-    I->>S: read outputs
+    I->>S: terraform output -json
     S-->>I: workspace_host, catalog_name, ...
 
     H->>C: run apply
@@ -53,13 +53,13 @@ sequenceDiagram
 - Authentication to Databricks for both Terraform and the CLI:
   - Environment variables or profile for the provider and CLI (for example, `DATABRICKS_HOST`, `DATABRICKS_TOKEN`), or a supported cloud identity flow.
   - Note: If you have already configured your environment for `terraform apply`, `terraform test` should work exactly the same.
-- An environment that has already been applied via the cloud root (`aws/tf` or `azure/tf`) so that the local `terraform.tfstate` in that directory contains required outputs (for example, workspace host, catalog name).
+- An environment that has already been applied via the cloud root (`aws/tf` or `azure/tf`) so that its state contains required outputs (for example, workspace host, catalog name). Any backend works (local, azurerm, s3, remote/cloud, ...), because the outputs are read with `terraform output -json` in that directory. Select the correct workspace before you run the tests.
 
 ## How the tests are orchestrated
 
 Cloud suites in `aws/tf/tests` and `azure/tf/tests` use `.tftest.hcl` files to orchestrate the flow. They pass variables and environment into the modules in this folder. Important patterns you will see in those files:
 
-- A "test initializer" run to read outputs from the local state in the cloud directory (`./terraform.tfstate`).
+- A "test initializer" run to read outputs from the cloud root's state (through its configured backend and selected workspace).
 - Computation of an `environment` map that is provided to the Databricks CLI Bundles commands, including:
   - `DATABRICKS_HOST`
   - `BUNDLE_VAR_node_type_id`, `BUNDLE_VAR_spark_version`, `BUNDLE_VAR_catalog_name`, `BUNDLE_VAR_sra_tag`, `BUNDLE_VAR_cluster_id`
@@ -71,7 +71,8 @@ Cloud suites in `aws/tf/tests` and `azure/tf/tests` use `.tftest.hcl` files to o
 ## Modules in this directory
 
 - `test_initializer/`
-  - Reads the local Terraform state from the cloud directory (path is resolved at test runtime) and exposes its outputs to the test. This provides values like workspace host and catalog name without duplicating data sources here.
+  - Runs `terraform output -json` in the cloud directory and exposes the output values to the test. This uses the backend and workspace that the cloud root is configured with, so the tests do not need to know where the state is stored. This provides values like workspace host and catalog name without duplicating data sources here.
+  - Fails at the first run if the cloud root has no outputs (for example, it is not applied, or the wrong workspace is selected), or if `terraform output` fails (for example, backend authentication has expired).
   - Holds test switches that you can override from the command line, such as `enable_lakebase` (default `true`). Later runs read them from `run.test_initializer.<name>`.
 
 - `auth_profile/`
@@ -99,7 +100,9 @@ Cloud suites in `aws/tf/tests` and `azure/tf/tests` use `.tftest.hcl` files to o
 
 ## Running the tests
 
-The tests are executed from the cloud-specific Terraform roots so that the relative paths and local state resolution work correctly.
+The tests are executed from the cloud-specific Terraform roots so that the relative paths and state lookup work correctly.
+
+Start `terraform test` from inside `aws/tf` or `azure/tf`. Do not use `terraform -chdir=...` from a different directory: `test_initializer` reads the outputs from `path.cwd`, and `path.cwd` is the directory where Terraform starts, before `-chdir` takes effect. If you use `-chdir`, the first run fails with "The cloud root has no outputs" and shows the wrong directory.
 
 Example: Azure
 ```bash
@@ -151,8 +154,10 @@ Do not set `enable_lakebase` in a `variables` block of a `.tftest.hcl` file. Val
 
 - Missing or invalid `DATABRICKS_TOKEN`/`DATABRICKS_HOST`:
   - The provider or the CLI will fail to authenticate. Export env vars or configure your Databricks profile.
-- No required outputs in local state:
-  - Ensure you have applied the cloud root (`aws/tf` or `azure/tf`) and that the state includes outputs such as workspace host and catalog name.
+- `The cloud root has no outputs in the current workspace`:
+  - Ensure you have applied the cloud root (`aws/tf` or `azure/tf`), that the correct workspace is selected (`terraform workspace show`), and that the state includes outputs such as workspace host and catalog name.
+- `External Program Execution Failed` on `data.external.root_outputs`:
+  - `terraform output -json` failed in the cloud root. The error message shows why (for example, the backend needs `terraform init`, or the backend credentials have expired). Run `terraform output` in that directory to reproduce it.
 - Databricks command not found:
   - Install/upgrade the Databricks CLI to a version that supports bundles and ensure it’s on your `PATH`.
 - The test appears to hang on the `auth_profile` run:
