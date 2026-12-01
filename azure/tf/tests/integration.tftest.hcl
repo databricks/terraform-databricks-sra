@@ -20,7 +20,7 @@ variables {
   }
 }
 
-# Run the test initializer to get outputs from the local state in the cloud directory
+# Run the test initializer to get the outputs of the cloud root directory (read through its configured backend + workspace)
 run "test_initializer" {
   state_key = "test_initializer"
   command   = apply
