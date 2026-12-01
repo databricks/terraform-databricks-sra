@@ -42,6 +42,7 @@ resource "aws_s3_bucket_public_access_block" "root_storage_bucket" {
 }
 
 data "databricks_aws_bucket_policy" "this" {
+  provider                 = databricks.mws
   count                    = local.is_serverless ? 0 : 1
   databricks_e2_account_id = var.databricks_account_id
   aws_partition            = local.assume_role_partition
