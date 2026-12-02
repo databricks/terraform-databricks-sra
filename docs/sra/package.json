@@ -15,9 +15,9 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@docusaurus/core": "^3.9.2",
-    "@docusaurus/preset-classic": "^3.9.2",
-    "@docusaurus/theme-mermaid": "^3.9.2",
+    "@docusaurus/core": "^3.10.2",
+    "@docusaurus/preset-classic": "^3.10.2",
+    "@docusaurus/theme-mermaid": "^3.10.2",
     "@mdx-js/react": "^3.0.0",
     "@radix-ui/react-slot": "^1.1.1",
     "class-variance-authority": "^0.7.1",
@@ -32,9 +32,9 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
-    "@docusaurus/module-type-aliases": "^3.8.1",
-    "@docusaurus/tsconfig": "^3.8.1",
-    "@docusaurus/types": "^3.8.1",
+    "@docusaurus/module-type-aliases": "^3.10.2",
+    "@docusaurus/tsconfig": "^3.10.2",
+    "@docusaurus/types": "^3.10.2",
     "@tailwindcss/typography": "^0.5.16",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.5.1",
@@ -57,5 +57,12 @@
     "node": ">=18.0"
   },
   "main": "index.js",
-  "license": "MIT"
+  "license": "MIT",
+  "resolutions": {
+    "tinypool": "^2.1.2",
+    "serialize-javascript": "^7.0.5",
+    "uuid": "^11.1.1",
+    "@tailwindcss/typography/postcss-selector-parser": "^6.1.5",
+    "d3": "7.9.0"
+  }
 }
