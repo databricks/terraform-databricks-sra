@@ -12,7 +12,7 @@ You provide both existing hub and spoke infrastructure. SRA is only responsible 
 
 <div className='rounded-lg mb-6 overflow-hidden'>
 <table className='w-full'>
-  <thead className='bg-gray-100'>
+  <thead className='bg-gray-100 dark:bg-gray-800'>
     <tr>
       <th className='p-3 text-left'>Resource</th>
       <th className='p-3 text-left'>Component</th>
@@ -20,50 +20,50 @@ You provide both existing hub and spoke infrastructure. SRA is only responsible 
     </tr>
   </thead>
   <tbody>
-    <tr className='bg-gray-50'>
+    <tr className='bg-gray-50 dark:bg-transparent'>
       <td className='p-3' rowSpan={4}><strong>Hub Resource Group</strong></td>
       <td className='p-3'>Hub VNET + Azure Firewall</td>
       <td className='p-3 text-center'>✗ (You provide)</td>
     </tr>
-    <tr className='bg-gray-50'>
+    <tr className='bg-gray-50 dark:bg-transparent'>
       <td className='p-3'>Webauth Workspace</td>
       <td className='p-3 text-center'>✗ (You provide)</td>
     </tr>
-    <tr className='bg-gray-50'>
+    <tr className='bg-gray-50 dark:bg-transparent'>
       <td className='p-3'>CMK KeyVault</td>
       <td className='p-3 text-center'>✗ (You provide)</td>
     </tr>
-    <tr className='bg-gray-50'>
+    <tr className='bg-gray-50 dark:bg-transparent'>
       <td className='p-3'>Route Table</td>
       <td className='p-3 text-center'>✗ (You provide)</td>
     </tr>
-    <tr className='!bg-green-50'>
+    <tr className='!bg-green-50 dark:!bg-green-950'>
       <td className='p-3' rowSpan={4}><strong>Spoke Resource Group</strong></td>
       <td className='p-3'>Workspace</td>
       <td className='p-3 text-center'>✓</td>
     </tr>
-    <tr className='bg-gray-50'>
+    <tr className='bg-gray-50 dark:bg-transparent'>
       <td className='p-3'>Spoke VNET</td>
       <td className='p-3 text-center'>✗ (You provide)</td>
     </tr>
-    <tr className='!bg-green-50'>
+    <tr className='!bg-green-50 dark:!bg-green-950'>
       <td className='p-3'>Back-end Private Endpoint</td>
       <td className='p-3 text-center'>✓</td>
     </tr>
-    <tr className='!bg-green-50'>
+    <tr className='!bg-green-50 dark:!bg-green-950'>
       <td className='p-3'>UC Storage Account</td>
       <td className='p-3 text-center'>✓</td>
     </tr>
-    <tr className='bg-gray-50'>
+    <tr className='bg-gray-50 dark:bg-transparent'>
       <td className='p-3' rowSpan={3}><strong>Account Console</strong></td>
       <td className='p-3'>NCC (Network Connectivity Config)</td>
       <td className='p-3 text-center'>✗ (You provide)</td>
     </tr>
-    <tr className='bg-gray-50'>
+    <tr className='bg-gray-50 dark:bg-transparent'>
       <td className='p-3'>Network Policy</td>
       <td className='p-3 text-center'>✗ / ✓ (Optional — see Mode 2)</td>
     </tr>
-    <tr className='bg-gray-50'>
+    <tr className='bg-gray-50 dark:bg-transparent'>
       <td className='p-3'>Metastore</td>
       <td className='p-3 text-center'>✗ (You provide)</td>
     </tr>

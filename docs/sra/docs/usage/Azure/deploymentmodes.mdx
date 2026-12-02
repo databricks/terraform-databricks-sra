@@ -10,7 +10,7 @@ Azure SRA supports three deployment modes to accommodate different organizationa
 
 ## Mode Comparison
 
-<div className='bg-gray-100 p-4 rounded-lg mb-6'>
+<div className='bg-gray-100 p-4 rounded-lg mb-6 dark:bg-transparent dark:border dark:border-solid dark:border-gray-700'>
 
 | Mode | Hub | Spoke Network | Use Case |
 |------|-----|---------------|----------|
@@ -38,9 +38,9 @@ flowchart TD
     Question2 -->|NO| Mode2[Mode 2: BYO Hub<br/>SRA creates only the spoke resources]
     Question2 -->|YES| Mode3[Mode 3: BYO Hub + Spoke<br/>SRA only creates the workspace]
 
-    style Mode1 fill:#e1f5ff
-    style Mode2 fill:#fff4e1
-    style Mode3 fill:#e8f5e9
+    style Mode1 fill:#e1f5ff,color:#000
+    style Mode2 fill:#fff4e1,color:#000
+    style Mode3 fill:#e8f5e9,color:#000
 ```
 
 ## Quick Summary
