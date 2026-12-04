@@ -48,10 +48,12 @@ provider "databricks" {
   alias      = "mws"
   host       = local.computed_databricks_provider_host
   account_id = var.databricks_account_id
+  scopes     = var.databricks_oauth_scopes
 }
 
 provider "databricks" {
   alias      = "created_workspace"
   host       = module.databricks_mws_workspace.workspace_url
   account_id = var.databricks_account_id
+  scopes     = var.databricks_oauth_scopes
 }

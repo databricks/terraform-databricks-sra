@@ -16,11 +16,42 @@ Follow the steps below to deploy the **Security Reference Architecture (SRA)** u
     * **NOTE**: If using `custom` mode for the network configuration, do **not** uncomment the variables for the `isolated` configuration. Simply uncomment the variables for the `custom` configuration and populate with the respective values for each.
     * Rename the file to `terraform.tfvars`. 
 4. Navigate to the `provider.tf` file and configure the [AWS](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#authentication-and-configuration) and [Databricks](https://registry.terraform.io/providers/databricks/databricks/latest/docs#authentication) Terraform provider authentication.
+    * To limit the service principal's token to specific API scopes, see [Scoped OAuth Tokens](#scoped-oauth-tokens).
 5. From the terminal, ensure you are in the correct working directory for the `tf` folder. 
 6. Run `terraform init`.
 7. Run `terraform validate`. 
 8. Run `terraform plan`. 
 9. Run `terraform apply`.
+
+## Scoped OAuth Tokens
+`template.tfvars.example` sets `databricks_oauth_scopes`, so the Databricks providers request an OAuth token limited to the [API scopes](https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m) SRA uses, instead of `all-apis`. This works with an unscoped service principal secret: the token is issued with only the requested scopes. Set `databricks_oauth_scopes = null` to request `all-apis`.
+
+| Scope | Used for |
+|---|---|
+| `access-management` | Workspace permission assignment for `admin_user` |
+| `billing` | Audit log delivery. Only needed when `audit_log_delivery_exists = false`. |
+| `clusters` | The example cluster. Not needed when `compute_mode = "SERVERLESS"`. |
+| `networking` | Network configuration, VPC endpoints, private access settings, network connectivity configuration and private endpoint rules, network policy |
+| `provisioning` | Workspace, credentials, storage configuration, customer-managed keys |
+| `scim:read` | Looking up `admin_user` |
+| `settings` | Account and workspace security settings (legacy features, compliance security profile, enhanced security monitoring, automatic cluster update) |
+| `unity-catalog` | Metastore and metastore assignment, workspace catalog, storage credential, external location, grants, default namespace |
+
+To also cap the secret itself, so it can never mint a broader token, bind the same scopes when you create it. Scopes can't be changed after a secret is created, so create a new secret to change them.
+
+```bash
+databricks account service-principal-secrets create <service-principal-id> \
+  --json '{"scopes": ["access-management", "billing", "clusters", "networking", "provisioning", "scim:read", "settings", "unity-catalog"]}'
+```
+
+<Admonition type="note" title="Scoped Token Notes">
+
+* If the secret is scoped, `databricks_oauth_scopes` must be a subset of its scopes. Requesting a scope the secret doesn't have, including `all-apis` when the variable is `null`, is rejected, and Terraform reports it as `cannot configure default credentials`.
+* A call outside the requested scopes fails with `Invalid scope, required scopes: <scope>`. Remove `billing` or `clusters` if your deployment doesn't use them.
+* Scopes limit which APIs a token can call. They don't grant permissions, so the service principal still needs its account admin role.
+* The provider's `scopes` setting is experimental in the Databricks SDK.
+
+</Admonition>
 
 ## Critical Next Steps
 The following steps outline essential security configurations that should be implemented after the initial deployment to further harden and operationalize the Databricks environment.

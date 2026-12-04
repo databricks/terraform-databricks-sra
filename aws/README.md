@@ -113,6 +113,34 @@ By default the workspace and Unity Catalog metastore are named from `resource_pr
 - `workspace_display_name`: Human-readable workspace name shown in the Databricks UI. Defaults to `resource_prefix` when unset.
 - `custom_metastore_name`: Name of the Unity Catalog metastore created by this deployment. Defaults to `${var.region}-unity-catalog` when unset. Only used when `metastore_exists = false`.
 
+### Scoped OAuth Tokens
+
+`template.tfvars.example` sets `databricks_oauth_scopes`, so the Databricks providers request an OAuth token limited to the [API scopes](https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m) SRA uses, instead of `all-apis`. This works with an unscoped service principal secret: the token is issued with only the requested scopes. Set `databricks_oauth_scopes = null` to request `all-apis`.
+
+| Scope | Used for |
+|---|---|
+| `access-management` | Workspace permission assignment for `admin_user` |
+| `billing` | Audit log delivery. Only needed when `audit_log_delivery_exists = false`. |
+| `clusters` | The example cluster. Not needed when `compute_mode = "SERVERLESS"`. |
+| `networking` | Network configuration, VPC endpoints, private access settings, network connectivity configuration and private endpoint rules, network policy |
+| `provisioning` | Workspace, credentials, storage configuration, customer-managed keys |
+| `scim:read` | Looking up `admin_user` |
+| `settings` | Account and workspace security settings (legacy features, compliance security profile, enhanced security monitoring, automatic cluster update) |
+| `unity-catalog` | Metastore and metastore assignment, workspace catalog, storage credential, external location, grants, default namespace |
+
+To also cap the secret itself, so it can never mint a broader token, bind the same scopes when you create it. Scopes can't be changed after a secret is created, so create a new secret to change them.
+
+```bash
+databricks account service-principal-secrets create <service-principal-id> \
+  --json '{"scopes": ["access-management", "billing", "clusters", "networking", "provisioning", "scim:read", "settings", "unity-catalog"]}'
+```
+
+Notes:
+- If the secret is scoped, `databricks_oauth_scopes` must be a subset of its scopes. Requesting a scope the secret doesn't have, including `all-apis` when the variable is `null`, is rejected, and Terraform reports it as `cannot configure default credentials`.
+- A call outside the requested scopes fails with `Invalid scope, required scopes: <scope>`. Remove `billing` or `clusters` if your deployment doesn't use them.
+- Scopes limit which APIs a token can call. They don't grant permissions, so the service principal still needs its account admin role.
+- The provider's `scopes` setting is experimental in the Databricks SDK.
+
 ---
 
 ## Critical Next Steps
@@ -153,7 +181,7 @@ This section provides additional security recommendations to help maintain a str
 4. For `HYBRID`, decide which network configuration you'd like to use: `isolated` or `custom`. See [Network Configuration](#network-configuration) above.
 5. Change directory into `tf`.
 6. Copy the example tfvars to an environment-specific file, keeping the `.example` untouched as a reference: `cp template.tfvars.example dev.tfvars` (repeat for other environments, e.g. `prod.tfvars`). Fill out your new `dev.tfvars`.
-7. Configure the [AWS](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#authentication-and-configuration) and [Databricks](https://registry.terraform.io/providers/databricks/databricks/latest/docs#authentication) provider authentication.
+7. Configure the [AWS](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#authentication-and-configuration) and [Databricks](https://registry.terraform.io/providers/databricks/databricks/latest/docs#authentication) provider authentication. To limit the service principal's token to specific API scopes, see [Scoped OAuth Tokens](#scoped-oauth-tokens).
 8. (Optional) Use a per-environment [Terraform workspace](https://developer.hashicorp.com/terraform/language/state/workspaces) to keep separate state for each `.tfvars` file: `terraform workspace new dev`.
 9. Run `terraform init`.
 10. Run `terraform validate`.

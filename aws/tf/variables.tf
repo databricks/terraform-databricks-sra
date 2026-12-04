@@ -213,6 +213,12 @@ variable "databricks_gov_shard" {
   }
 }
 
+variable "databricks_oauth_scopes" {
+  description = "OAuth scopes the Databricks providers request for the service principal token. Required when the service principal's OAuth secret is bound to scopes, since the default request (all-apis) is rejected. Must be a subset of the secret's scopes. Leave null to request all-apis. NOTE: the provider's scopes setting is experimental in the Databricks SDK."
+  type        = list(string)
+  default     = null
+}
+
 variable "databricks_provider_host" {
   description = "Databricks provider host URL"
   type        = string
