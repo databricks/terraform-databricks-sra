@@ -105,6 +105,21 @@ cloudtrail_s3_data_events = {
 # Set to false to deploy the workspace without it. Ignored when compute_mode = "SERVERLESS".
 create_example_cluster = true
 
+# OAuth scopes the Databricks providers request for the service principal token, so the token can only call the APIs SRA
+# uses instead of all-apis. If the SP's OAuth secret is bound to scopes, this list must be a subset of them.
+# Set to null to request all-apis. NOTE: the provider's scopes setting is experimental in the Databricks SDK.
+# Set to null if you authenticate with `databricks auth login`, which rejects provider scopes (see README.md).
+databricks_oauth_scopes = [
+  "access-management", # workspace permission assignment for admin_user
+  "billing",           # audit log delivery (only when audit_log_delivery_exists = false)
+  "clusters",          # example cluster (only when create_example_cluster = true and compute_mode = "HYBRID")
+  "networking",        # network config, VPC endpoints, private access settings, NCC, network policy
+  "provisioning",      # workspace, credentials, storage configuration, customer-managed keys
+  "scim:read",         # admin_user lookup
+  "settings",          # account and workspace security settings
+  "unity-catalog",     # metastore, workspace catalog, storage credential, external location, grants
+]
+
 # Disable legacy features (e.g. Hive Metastore, DBFS, no-isolation shared clusters) for newly created workspaces at the account level.
 # NOTE: This affects ALL new workspaces created in the Databricks account, not just this deployment.
 # Legacy settings on this deployment's workspace are always disabled, regardless of this flag.
