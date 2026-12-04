@@ -26,6 +26,18 @@ Follow the steps below to deploy the **Security Reference Architecture (SRA)** u
 ## Scoped OAuth Tokens
 `template.tfvars.example` sets `databricks_oauth_scopes`, so the Databricks providers request an OAuth token limited to the [API scopes](https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m) SRA uses, instead of `all-apis`. This works with an unscoped service principal secret: the token is issued with only the requested scopes. Set `databricks_oauth_scopes = null` to request `all-apis`.
 
+<Admonition type="warning" title="Databricks CLI Login">
+
+`databricks_oauth_scopes` doesn't work with `databricks auth login`. The SDK rejects provider scopes for CLI login, and Terraform usually reports this as `cannot configure default credentials`. If you authenticate this way, set `databricks_oauth_scopes = null` and request the scopes at login instead:
+
+```bash
+databricks auth login --scopes access-management,billing,clusters,networking,provisioning,scim:read,settings,unity-catalog
+```
+
+A personal access token ignores `databricks_oauth_scopes`.
+
+</Admonition>
+
 | Scope | Used for |
 |---|---|
 | `access-management` | Workspace permission assignment for `admin_user` |

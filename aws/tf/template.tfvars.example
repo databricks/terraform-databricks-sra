@@ -108,6 +108,7 @@ create_example_cluster = true
 # OAuth scopes the Databricks providers request for the service principal token, so the token can only call the APIs SRA
 # uses instead of all-apis. If the SP's OAuth secret is bound to scopes, this list must be a subset of them.
 # Set to null to request all-apis. NOTE: the provider's scopes setting is experimental in the Databricks SDK.
+# Set to null if you authenticate with `databricks auth login`, which rejects provider scopes (see README.md).
 databricks_oauth_scopes = [
   "access-management", # workspace permission assignment for admin_user
   "billing",           # audit log delivery (only when audit_log_delivery_exists = false)
