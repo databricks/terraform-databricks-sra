@@ -205,7 +205,7 @@ private_network_gateway = {
   egress_cidr_blocks = null    # outbound CIDRs on that security group, defaults to the VPC CIDR
 
   # HYBRID + ISOLATED ONLY
-  subnet_cidr          = "10.0.28.192/28" # SRA creates the gateway subnet (a /28 is enough)
+  subnet_cidr          = "10.0.28.192/27" # SRA creates the gateway subnet (a /27 is enough). https://docs.databricks.com/aws/en/security/network/serverless-network-security/private-network-gateway/configure-private-network-gateway#requirements
   availability_zone_id = null             # zone ID (e.g. use1-az1), defaults to the first zone the gateway supports
 
   # HYBRID + CUSTOM | SERVERLESS
