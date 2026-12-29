@@ -30,6 +30,20 @@ This architecture emphasizes:
   <img src={useBaseUrl('/img/Azure_Architecture.png')} alt="Security Functionality" />
 </div>
 
+The numbered callouts in the diagram identify these parts of the reference architecture:
+
+1. **Workspace subnets**: The spoke VNet contains the host and container subnets for VNet-injected classic compute, protected by network security groups.
+2. **Private endpoints**: The spoke's private endpoint subnet connects to the workspace and data services such as storage. Private DNS resolves those endpoints for clients in the network.
+3. **Control plane and Unity Catalog**: Databricks manages control-plane services and Unity Catalog; classic compute connects to the control plane through back-end Private Link.
+4. **Hub firewall**: The hub firewall controls outbound traffic, including access to external package repositories when permitted by its rules.
+5. **User-defined routes (UDR)**: The route table attached to the workspace subnets directs outbound traffic toward the hub firewall.
+6. **Hub-spoke peering**: VNet peering connects the spoke to the hub; the default route sends traffic to the firewall rather than directly to the internet.
+7. **Private user access**: The hub holds the `webapp` and `browser_authentication` private endpoints and private DNS. On-premises clients can reach the hub over ExpressRoute when configured.
+8. **Serverless egress**: Serverless compute uses a Databricks network policy to control outbound access, including access to the public internet.
+9. **Serverless private connectivity**: A network connectivity configuration (NCC) enables serverless compute to connect privately to supported Azure data services through private endpoints.
+
+The diagram is a reference topology; the resources created depend on the [deployment mode](./deploymentmodes.mdx) and configuration. See the [components breakdown](./components.mdx) for details.
+
 The **Azure** implementation of the **Security Reference Architecture (SRA)** includes:
     * Hub-and-Spoke model for network segmentation, workload isolation, and to simplify cross-environment connectivity. 
     * Core **Azure** components such as Vnet Injection, privatelink endpoints, managed identities, Azure Storage Accounts, and Azure Key Vault.
