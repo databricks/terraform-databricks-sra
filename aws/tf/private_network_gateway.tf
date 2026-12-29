@@ -180,9 +180,14 @@ resource "aws_iam_role_policy" "png" {
 }
 
 # Wait for the new role and its policy to propagate before Databricks assumes it to create the gateway.
+# On destroy, the gateway is deleted first, and this wait then keeps the role and its policy in place while Databricks
+# assumes the role to remove the VPC Lattice resource gateway and resource configuration it created. Without it, the
+# role is deleted before that cleanup runs, leaving those resources (and their network interfaces, which block deletion
+# of the subnet and security group) orphaned in the AWS account.
 resource "time_sleep" "png_role_propagation" {
-  count           = local.png_create_role ? 1 : 0
-  create_duration = "30s"
+  count            = local.png_create_role ? 1 : 0
+  create_duration  = "30s"
+  destroy_duration = "5m"
 
   triggers = {
     policy_id = aws_iam_role_policy.png[0].id
